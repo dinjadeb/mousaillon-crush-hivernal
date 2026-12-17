@@ -83,7 +83,8 @@ button{font-family:inherit}
 #g1{left:-6.7%;width:69.9%;z-index:2}
 #g2{left:25.5%;width:82.3%;z-index:1}
 #g2 img{animation-delay:-1.6s}
-.port #cast{left:calc(max(0px,env(safe-area-inset-left)) + var(--castW)*.07)}
+.port #cast{left:calc(max(0px,env(safe-area-inset-left)) + var(--castW)*.1);bottom:calc(var(--castH)*-.48)}
+.port #g1{left:-13.7%;width:90.8%}.port #g2{left:27%;width:107%}
 .g.hop{animation:hop .62s cubic-bezier(.3,1.4,.5,1)}
 .g.cheer{animation:hop .55s cubic-bezier(.3,1.4,.5,1) 3}
 .g.shake{animation:shake .5s}
@@ -95,7 +96,7 @@ button{font-family:inherit}
 .land #bub{bottom:calc(100% - 2%)}
 .land #bub.b0{left:6%;--to:20% 120%}.land #bub.b0::after{left:22%;bottom:-7px}
 .land #bub.b1{left:46%;--to:30% 120%}.land #bub.b1::after{left:30%;bottom:-7px}
-.port #bub{left:calc(100% - 4px);bottom:52%;max-width:calc(100vw - var(--castW) - 16px);font-size:16px;--to:0 60%}
+.port #bub{left:100%;bottom:76%;max-width:calc(100vw - var(--castW)*1.1 - 12px);font-size:15px;--to:0 60%}
 .port #bub::after{left:-7px;bottom:20px}
 /* écrans */
 .ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:28px 16px 16px;background:radial-gradient(circle at 50% 40%,rgba(30,80,160,.25),rgba(5,20,60,.62))}
@@ -357,7 +358,7 @@ const Snd={ctx:null,lastIce:0,
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ====== personnages ====== */
-const POSES=['idle','joy','wow','sad','cheer','point'];
+const POSES=['idle','wave','joy','wow','sad','cheer','point'];
 POSES.forEach(p=>{for(const g of [1,2]){const im=new Image();im.src=`assets/g${g}_${p}.webp`}});
 const POSE_OF={hop:['cheer','joy','cheer'],cheer:['joy'],shake:['point'],droop:['sad'],lean:['point'],wow:['wow']};
 const Cast={last:0,t:0,cur:['idle','idle'],pt:[0,0],quiet:performance.now(),
@@ -367,7 +368,7 @@ const Cast={last:0,t:0,cur:['idle','idle'],pt:[0,0],quiet:performance.now(),
  anim(i,cls,p,ms){const el=$('g'+(i+1));el.classList.remove('hop','cheer','shake','droop','lean');void el.offsetWidth;el.classList.add(cls==='wow'?'hop':cls);
   this.pose(i,p||pick(POSE_OF[cls]||['cheer']),ms||(cls==='droop'?6000:cls==='cheer'?2400:1900))},
  idle(now){if(now-this.quiet<9000||document.hidden)return;this.quiet=now+rnd()*5000;const i=rnd()<.5?0:1;
-  if(this.cur[i]==='idle')this.anim(i,'lean',pick(['point','cheer','wow']),1500)},
+  if(this.cur[i]==='idle')this.anim(i,'lean',pick(['wave','point','cheer']),1500)},
  reset(){for(const i of [0,1]){clearTimeout(this.pt[i]);this.pose(i,'idle')}},
  say(i,txt,cls='hop',force){const now=performance.now();if(!force&&now-this.last<1500)return;this.last=now;if(i<0)i=rnd()<.5?0:1;
   const b=$('bub');b.textContent=txt;b.className='b'+i;void b.offsetWidth;b.classList.add('show');if(cls)this.anim(i,cls);
@@ -375,8 +376,8 @@ const Cast={last:0,t:0,cur:['idle','idle'],pt:[0,0],quiet:performance.now(),
  both(cls,ps,ms){this.anim(0,cls,ps&&ps[0],ms);setTimeout(()=>this.anim(1,cls,ps&&ps[1],ms),120)}};
 const CHEERS=['Trop fort !','Wouhou !','Waouh !','Bien joué !','Incroyable !','Oui !'];
 const TAPS=['On fait équipe !','Tu gères !','Encore un combo ?','Vise les grands alignements !','Il fait froid, mais on est chaudes !','Allez, on continue !'];
-$('g1').onclick=()=>{Cast.say(0,pick(TAPS),null,true);Cast.anim(0,'hop',pick(['joy','cheer','wow','point']))};
-$('g2').onclick=()=>{Cast.say(1,pick(TAPS),null,true);Cast.anim(1,'hop',pick(['joy','cheer','wow','point']))};
+$('g1').onclick=()=>{Cast.say(0,pick(TAPS),null,true);Cast.anim(0,'hop',pick(['wave','joy','cheer','wow','point']))};
+$('g2').onclick=()=>{Cast.say(1,pick(TAPS),null,true);Cast.anim(1,'hop',pick(['wave','joy','cheer','wow','point']))};
 
 /* ====== canvases ====== */
 const snc=$('snow'),snx=snc.getContext('2d'),cv=$('board'),ctx=cv.getContext('2d');
@@ -686,7 +687,7 @@ function loadLevel(i,instant){Cast.reset();
  moves=L.moves;score=0;shown=-1;collected={};cascade=1;busy=true;ended=false;selected=null;hint=null;usedMore=false;hinted=false;warned=false;aim=null;showAim();
  setBg(i%3);buildBoardCache();buildGoals();updateHud();
 }
-async function dropIn(){busy=true;Cast.say(0,pick(['C’est parti !','On y va !','Prête ? Go !']),'hop',true);try{await waitSettle();busy=false;idleT=performance.now()}catch(e){}}
+async function dropIn(){busy=true;Cast.say(0,pick(['C’est parti !','On y va !','Prête ? Go !']),null,true);Cast.both('hop',['wave','wave'],2200);try{await waitSettle();busy=false;idleT=performance.now()}catch(e){}}
 function goalText(){const g=L.goal,parts=[];
  if(g.score)parts.push(`atteins ${fmt(g.score)} points`);
  if(g.collect)parts.push('récolte '+g.collect.map(([c,n])=>`${n} cubes ${COLORS[c].n}`).join(' et '));
@@ -876,9 +877,9 @@ function resize(){
  dpr=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;
  snc.width=Math.round(VW*dpr);snc.height=Math.round(VH*dpr);
  const land=VW/VH>1.15&&VW>=760,root=document.documentElement.style;let ch;
- if(land){ch=Math.min(VH*.84,VW*.4/CAST_AR)}else{ch=clamp(Math.max(VH*.26,(VH-VW-205)/.97),120,340);if(ch*CAST_AR>VW*.58)ch=VW*.58/CAST_AR}
+ if(land){ch=Math.min(VH*.84,VW*.4/CAST_AR)}else{ch=Math.min(VW,clamp(Math.max(VH*.25,(VH-VW-205)/.97),110,330)/.52)}
  document.body.className=land?'land':'port';
- root.setProperty('--castH',ch+'px');root.setProperty('--castW',ch*CAST_AR+'px');root.setProperty('--foot',ch*.97+'px');
+ root.setProperty('--castH',ch+'px');root.setProperty('--castW',ch*(land?CAST_AR:.6)+'px');root.setProperty('--foot',ch*(land?.97:.5)+'px');
  const st=$('stage'),size=Math.min(st.clientWidth-8,st.clientHeight-8,660)-26;
  S=Math.max(28,Math.floor(size/N));BW=S*N;cv.width=cv.height=Math.round(BW*dpr);cv.style.width=cv.style.height=BW+'px';
  buildSprites();buildBoardCache();initSnow();if(G)buildGoals(),updateHud();
