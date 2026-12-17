@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Cubes givrés</title>
-<meta name="claude:search" content="Cubes givrés est un jeu de puzzle match-3 au thème hivernal : on échange des cubes de glace brillants pour en aligner trois ou plus de la même couleur. Les grands alignements créent six cubes spéciaux (ruban, cadeau, flocon, cristal, tempête, éclat), avec cascades, glace à briser et blocs de neige. Douze niveaux dans trois décors d'école en hiver, avec deux amies qui commentent la partie. Dans l'esprit des jeux de bonbons à aligner.">
+<meta name="claude:search" content="Cubes givrés est un jeu de puzzle match-3 au thème hivernal : on échange des cubes de glace brillants pour en aligner trois ou plus de la même couleur. Les grands alignements créent six cubes spéciaux (ruban, cadeau, flocon, cristal, tempête, éclat), avec cascades, glace à briser et blocs de neige. Douze niveaux dans trois décors d'école en hiver, avec deux amies qui commentent la partie et des cartes bonus (boule de neige, rafale, avalanche) à gagner et à utiliser. Dans l'esprit des jeux de bonbons à aligner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -47,6 +47,29 @@ button{font-family:inherit}
 #word.go{animation:word 1.35s cubic-bezier(.2,1.4,.4,1) forwards}
 .foot{height:var(--foot);flex:none;width:100%}
 .land .foot{display:none}
+.tray{flex:none;position:relative;width:100%;max-width:640px;display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 0 4px}
+.cards{display:flex;gap:16px;align-items:flex-end}
+.cd{position:relative;width:48px;height:64px;border:0;padding:0;background:none;cursor:pointer;transition:transform .2s}
+.cd svg{position:relative;z-index:1;width:100%;height:100%;display:block}
+.cd::before,.cd::after{content:"";position:absolute;inset:2px;border-radius:8px;background:var(--tc);box-shadow:0 2px 3px rgba(0,20,60,.3);opacity:0}
+.cd.s2::before{opacity:.95;transform:translate(4px,-3px) rotate(6deg)}
+.cd.s3::after{opacity:.75;transform:translate(8px,-6px) rotate(12deg)}
+.cd:disabled{opacity:.38;cursor:default}
+.cd b{position:absolute;z-index:2;top:-9px;right:-11px;min-width:24px;height:24px;border-radius:12px;background:var(--pink);color:#fff;font-size:14px;line-height:20px;text-align:center;box-shadow:0 2px 0 #a8124f;border:2px solid #fff}
+.cd.on{transform:translateY(-10px) scale(1.1)}
+.cd.on::before{opacity:1;inset:-5px;border-radius:12px;background:#ffe680;transform:none}
+.cd.bump{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.aim{display:none;gap:8px}
+.aim.show{display:flex}
+.mini{width:46px;height:46px;border:0;border-radius:50%;padding:0;font-weight:700;font-size:22px;line-height:1;cursor:pointer;background:linear-gradient(180deg,#fff,#d6ebff);color:var(--blue);box-shadow:0 4px 0 rgba(20,70,140,.32),inset 0 2px 0 #fff}
+.mini.no{background:linear-gradient(180deg,#fff,#ffd6e4);color:#c2185b}
+.mini[hidden]{display:none}
+.fly{position:fixed;z-index:15;width:110px;height:146px;transform:translate(-50%,-50%);transition:left .65s cubic-bezier(.5,0,.3,1),top .65s cubic-bezier(.5,0,.3,1),transform .65s;animation:flyIn .55s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+.fly svg{width:100%;height:100%}
+.fly span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font-weight:700;font-size:22px;color:#fff;-webkit-text-stroke:1.5px var(--blue);text-shadow:0 3px 0 var(--blue)}
+.fly.go{transform:translate(-50%,-50%) scale(.44)}.fly.go span{opacity:0}
+@keyframes flyIn{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+.ci{display:grid;place-items:center}.ci svg{width:42px;height:56px}
 .ib{width:52px;height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;color:var(--blue);display:grid;place-items:center;align-self:center;background:linear-gradient(180deg,#fff,#d6ebff);box-shadow:0 4px 0 rgba(20,70,140,.32),0 8px 16px rgba(10,40,90,.2),inset 0 2px 0 #fff}
 .ib svg{width:24px;height:24px}
 .ib:active{transform:translateY(3px)}
@@ -144,6 +167,10 @@ p{margin:6px auto;max-width:34ch;font-size:17px;font-weight:500;color:#2d5687}
     <div class="frame"><canvas id="board" aria-label="Plateau de jeu"></canvas></div>
     <div id="word"></div>
   </main>
+  <div class="tray">
+    <div id="cards" class="cards"></div>
+    <div id="aimBar" class="aim"><button class="mini" id="aimRot" aria-label="Changer de sens">↔</button><button class="mini no" id="aimNo" aria-label="Annuler la carte">✕</button></div>
+  </div>
   <div class="foot"></div>
 </div>
 <div id="cast">
@@ -163,6 +190,9 @@ p{margin:6px auto;max-width:34ch;font-size:17px;font-weight:500;color:#2d5687}
   <h2>Cubes spéciaux</h2>
   <div class="sp" id="spList"></div>
   <p>Glisse un cube spécial vers n'importe quel voisin pour le déclencher. Deux spéciaux côte à côte font un super combo.</p>
+  <h2 style="margin-top:22px">Cartes bonus</h2>
+  <div class="sp" id="cdList"></div>
+  <p>Un coup très payant rapporte une carte, rangée en bas du jeu. Touche-la, vise une case, puis touche-la encore pour lancer. Utiliser une carte ne coûte aucun coup, mais une carte utilisée est perdue. Tu gardes tes cartes d'un niveau à l'autre, jusqu'à 5 de chaque sorte.</p>
   <div class="btns"><button class="btn" id="hBack">Compris !</button></div>
 </div></div>
 
@@ -208,7 +238,7 @@ const easeOut=t=>1-(1-t)**3,easeIn=t=>t*t*t,easeInOut=t=>t<.5?4*t*t*t:1-((-2*t+2
 const midi=n=>440*2**((n-69)/12),fmt=n=>Math.round(n).toLocaleString('fr-FR'),pick=a=>a[rnd()*a.length|0];
 const ABORT={abort:1};
 
-const COLORS=[{n:'bleus',base:'#4fb3ff'},{n:'givre',base:'#e6f2ff'},{n:'menthe',base:'#5fe39a'},{n:'turquoise',base:'#1bb79e'},{n:'framboise',base:'#ff3d72'},{n:'lilas',base:'#a463ff'}];
+const COLORS=[{n:'bleus',base:'#4fb3ff'},{n:'givre',base:'#e6f2ff'},{n:'ambre',base:'#ffb02e'},{n:'turquoise',base:'#1bb79e'},{n:'framboise',base:'#ff3d72'},{n:'lilas',base:'#a463ff'}];
 const SPEC={
  r:{n:'Ruban',how:'4 en ligne',what:'Efface sa ligne et sa colonne.',say:'Un ruban !',pts:120,col:'#bfe6ff'},
  g:{n:'Cadeau',how:'en L ou en T',what:'Explose deux fois autour de lui.',say:'Un cadeau !',pts:200,col:'#c9ffe0'},
@@ -475,7 +505,7 @@ async function comboSwap(pa,pb){
  const r=pa.r,c=pa.c,t=performance.now(),sp=[pa,pb].filter(p=>p.type!=='n');let seeds=[];
  if(sp.length===1){const s=sp[0],o=s===pa?pb:pa;if(s.type==='f')s.target=o.color;seeds=[{k:s.r*N+s.c,d:0}];Cast.say(-1,pick(CHEERS),'hop')}
  else{
-  const ty=[pa.type,pb.type];Cast.both('cheer');
+  const ty=[pa.type,pb.type];Cast.both('cheer');superCombo=true;
   if(ty.includes('e')||(ty[0]==='f'&&ty[1]==='f')){pa.used=pb.used=true;showWord('Avalanche !');Cast.say(-1,'C’est l’avalanche !!',null,true);
    for(let rr=0;rr<N;rr++)for(let cc=0;cc<N;cc++)seeds.push({k:rr*N+cc,d:120+Math.hypot(rr-r,cc-c)*45});
    fx.push({k:'flash',t,dur:700},{k:'ring',x:c,y:r,rad:7,t,dur:1000});Snd.magic();Snd.boom();shake(16);buzz(90);
@@ -490,6 +520,57 @@ async function comboSwap(pa,pb){
  await wave(seeds);
 }
 
+/* ====== cartes bonus ====== */
+const CARDS={
+ b:{n:'Boule de neige',g:'Bronze',req:'coup de 1 500 points',what:'Explose une zone de 3 × 3.',c1:'#ffd6ae',c2:'#b8642e'},
+ l:{n:'Rafale',g:'Argent',req:'coup de 3 500 points',what:'Efface une ligne ou une colonne entière.',c1:'#ffffff',c2:'#8494ad'},
+ a:{n:'Avalanche',g:'Or',req:'coup de 7 000 points',what:'Vide tout le plateau d’un coup.',c1:'#fff3a6',c2:'#d4900f'}};
+const CK=['b','l','a'],MAXC=5;
+let deck={b:0,l:0,a:0},aim=null,superCombo=false,cid=0;
+function cardSVG(t){const k=CARDS[t],id='cg'+(cid++);
+ const icon={
+  b:`<circle cx="30" cy="44" r="15" fill="url(#${id}s)" stroke="#8fb5e6" stroke-width="1.2"/><path d="M21 38a11 11 0 0 1 8-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 28v-8M37 31l6-6M23 31l-6-6" stroke="#ffb02e" stroke-width="2.8" stroke-linecap="round"/><circle cx="30" cy="18" r="3.2" fill="#fff6c0"/><circle cx="44" cy="23" r="2.4" fill="#fff6c0"/><circle cx="16" cy="23" r="2.4" fill="#fff6c0"/>`,
+  l:`<g stroke="#2f7fd6" stroke-width="4" fill="none" stroke-linecap="round"><path d="M10 32h25a6 6 0 1 0-6-6"/><path d="M10 43h32"/><path d="M10 54h21a6 6 0 1 1-6 6"/></g><path d="M42 36l9 7-9 7z" fill="#2f7fd6"/><g fill="#fff" stroke="#9cc0ea" stroke-width=".8"><circle cx="46" cy="25" r="2.4"/><circle cx="20" cy="49" r="1.8"/><circle cx="48" cy="58" r="2"/></g>`,
+  a:`<path d="M7 62l17-31 8 10 6-9 15 30z" fill="#5d7fb8"/><path d="M24 31l-6 11 4-1 3 3 4-3 3 1z" fill="#fff"/><path d="M38 32l-5 8 3 0 3 3 3-2z" fill="#fff"/><g fill="#fff" stroke="#9cc0ea" stroke-width="1.2"><circle cx="15" cy="57" r="6"/><circle cx="27" cy="60" r="5"/><circle cx="39" cy="57" r="7"/><circle cx="49" cy="61" r="4"/></g>`};
+ return `<svg viewBox="0 0 60 80" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${k.c1}"/><stop offset="1" stop-color="${k.c2}"/></linearGradient><linearGradient id="${id}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef9ff"/><stop offset="1" stop-color="#a9d6ff"/></linearGradient><radialGradient id="${id}s" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e3f1ff"/><stop offset="1" stop-color="#8fb5e6"/></radialGradient></defs><rect x="1.5" y="1.5" width="57" height="77" rx="9" fill="url(#${id}f)" stroke="rgba(0,20,60,.3)"/><rect x="6" y="6" width="48" height="68" rx="6" fill="url(#${id}i)"/><path d="M6 13c0-6 4-7 8-5 3-3 8-3 11 0 3-3 8-3 11 0 4-3 9-2 10 1 4-1 8 0 8 4v3c-3 2-6 2-8 0-3 3-7 2-9 0-3 2-7 2-9 0-3 3-8 2-10 0-3 2-8 2-12-1z" fill="#fff"/>${icon[t]}<circle cx="30" cy="71" r="4.5" fill="url(#${id}f)" stroke="#fff" stroke-width="1.5"/></svg>`}
+function saveDeck(){store.set('cg.cards',deck)}
+function renderTray(){
+ $('cards').innerHTML=CK.map(t=>{const n=deck[t];return `<button class="cd${n>1?' s2':''}${n>2?' s3':''}${aim&&aim.t===t?' on':''}" id="cd${t}" data-t="${t}" style="--tc:${CARDS[t].c2}" ${n?'':'disabled'} aria-label="Carte ${CARDS[t].n} (${CARDS[t].g}), ${n}">${cardSVG(t)}${n?`<b>${n}</b>`:''}</button>`}).join('');
+}
+function showAim(){if(!aim){$('aimBar').classList.remove('show');return}
+ $('aimRot').hidden=aim.t!=='l';$('aimRot').textContent=aim.dir==='h'?'↔':'↕';$('aimBar').classList.add('show')}
+function cancelAim(){aim=null;showAim();renderTray()}
+function selectCard(t){Snd.init();if(busy||ended||paused||!deck[t])return;if(aim&&aim.t===t){cancelAim();return}
+ aim={t,dir:'h',r:null,c:null};selected=null;hint=null;showAim();renderTray();Snd.tick();Cast.say(-1,t==='a'?'Touche le plateau pour l’avalanche !':t==='l'?'Vise une ligne ! (↔ ↕ pour tourner)':'Vise une case !','lean',true)}
+function cardCells(a){const out=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(V[r][c])continue;
+ if(a.t==='a'||(a.t==='b'&&Math.abs(r-a.r)<=1&&Math.abs(c-a.c)<=1)||(a.t==='l'&&(a.dir==='h'?r===a.r:c===a.c)))out.push([r,c])}return out}
+async function fireCard(){
+ const a=aim;aim=null;showAim();deck[a.t]--;saveDeck();renderTray();
+ busy=true;hint=null;selected=null;cascade=1;
+ try{
+  const t=performance.now(),seeds=cardCells(a).map(([r,c])=>({k:r*N+c,d:Math.hypot(r-a.r,c-a.c)*(a.t==='a'?35:30)}));
+  if(a.t==='b'){fx.push({k:'ring',x:a.c,y:a.r,rad:1,t,dur:520});Snd.boom();shake(9)}
+  else if(a.t==='l'){fx.push(beam(a.r,a.c,a.dir==='h'?0:PI/2,t,'#e8f4ff',520));Snd.zap();Snd.wind();shake(7)}
+  else{fx.push({k:'flash',t,dur:700},{k:'ring',x:a.c,y:a.r,rad:7,t,dur:1000});showWord('Avalanche !');Snd.magic();Snd.boom();shake(16)}
+  Cast.say(-1,{b:'Boum !',l:'Whoosh !',a:'Tout le monde à l’abri !'}[a.t],null,true);Cast.both('cheer');buzz(50);
+  await wave(seeds);await cascadeLoop();await afterTurn();
+ }catch(e){if(e!==ABORT)console.error(e)}
+}
+function rewardTurn(pts){
+ let t=null;if(pts>=7000||(superCombo&&pts>=4000))t='a';else if(pts>=3500||cascade>=5)t='l';else if(pts>=1500||cascade>=4)t='b';
+ superCombo=false;if(!t)return;
+ if(deck[t]>=MAXC){Cast.say(-1,'Notre paquet est déjà plein !',null);return}
+ deck[t]++;saveDeck();
+ const el=document.createElement('div'),b=cv.getBoundingClientRect();el.className='fly';el.innerHTML=cardSVG(t)+`<span>Carte ${CARDS[t].g.toLowerCase()} !</span>`;
+ el.style.left=b.left+b.width/2+'px';el.style.top=b.top+b.height/2+'px';document.body.appendChild(el);
+ Snd.special();later(200,()=>Snd.star(2));Cast.both('cheer');Cast.say(-1,`Une carte ${CARDS[t].n} !`,null,true);
+ setTimeout(()=>{const s=$('cd'+t).getBoundingClientRect();el.classList.add('go');el.style.left=s.left+s.width/2+'px';el.style.top=s.top+s.height/2+'px'},1100);
+ setTimeout(()=>{el.remove();renderTray();const s=$('cd'+t);if(s)s.classList.add('bump')},1800);
+}
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b)selectCard(b.dataset.t)});
+$('aimNo').onclick=()=>cancelAim();
+$('aimRot').onclick=()=>{if(aim){aim.dir=aim.dir==='h'?'v':'h';showAim()}};
+
 async function trySwap(r1,c1,r2,c2){
  if(busy||ended||paused||!inb(r2,c2))return;const pa=G[r1][c1],pb=G[r2][c2];if(!pa||!pb)return;
  busy=true;hint=null;selected=null;
@@ -500,9 +581,9 @@ async function trySwap(r1,c1,r2,c2){
   const combo=pa.type!=='n'||pb.type!=='n';
   if(!combo&&!findMatches().length){Snd.bad();swapLogical(r1,c1,r2,c2);Cast.say(-1,pick(['Hmm… pas comme ça.','Oups, ça n’aligne rien !','Essaie ailleurs !']),'shake');
    await Promise.all([tween(pa,{x:c1,y:r1},200,easeInOut),tween(pb,{x:c2,y:r2},200,easeInOut)]);busy=false;idleT=performance.now();return}
-  moves--;cascade=1;updateHud();
+  moves--;cascade=1;updateHud();const s0=score;superCombo=false;
   if(combo)await comboSwap(pa,pb);else await matchWave(findMatches(),[r2*N+c2,r1*N+c1]);
-  await cascadeLoop();await afterTurn();
+  await cascadeLoop();rewardTurn(score-s0);await afterTurn();
  }catch(e){if(e!==ABORT)console.error(e)}
 }
 
@@ -549,7 +630,7 @@ function loadLevel(i,instant){
   if(findMove()&&!findMatches().length)break;
  }
  if(!instant)each((p,r,c)=>{p.y=r-N-1.2-c*.32});
- moves=L.moves;score=0;shown=-1;collected={};cascade=1;busy=true;ended=false;selected=null;hint=null;usedMore=false;hinted=false;warned=false;
+ moves=L.moves;score=0;shown=-1;collected={};cascade=1;busy=true;ended=false;selected=null;hint=null;usedMore=false;hinted=false;warned=false;aim=null;showAim();
  setBg(i%3);buildBoardCache();buildGoals();updateHud();
 }
 async function dropIn(){busy=true;Cast.say(0,pick(['C’est parti !','On y va !','Prête ? Go !']),'hop',true);try{await waitSettle();busy=false;idleT=performance.now()}catch(e){}}
@@ -681,7 +762,7 @@ function update(dt,now){
  let disp=shown<0?0:shown+(score-shown)*Math.min(1,dt*7);if(Math.abs(score-disp)<1)disp=score;
  if(shown<0||Math.round(disp)!==Math.round(shown)){$('score').textContent=fmt(disp);$('fill').style.width=Math.min(100,disp/L.stars[2]*100)+'%';[0,1,2].forEach(i=>$('mk'+i).classList.toggle('on',disp>=L.stars[i]))}
  shown=disp;
- if(G&&!busy&&!ended&&!paused&&!hint&&now-idleT>5000){hint=findMove();hintT=now;if(hint&&!hinted){hinted=true;Cast.say(-1,'Psst… regarde ce qui bouge !','lean')}}
+ if(G&&!busy&&!ended&&!paused&&!hint&&!aim&&now-idleT>5000){hint=findMove();hintT=now;if(hint&&!hinted){hinted=true;Cast.say(-1,'Psst… regarde ce qui bouge !','lean')}}
 }
 function drawPiece(p,now,alpha=1,scale=1,ox,oy){
  const sp=getSpr(p),W=S*1.24;let sc=scale;if(p.pop>0)sc*=1+Math.sin(p.pop*PI)*.32;let rot=0;
@@ -707,6 +788,8 @@ function render(now){
   else drawPiece(p,now,1-k*k,k<.25?1+k*.9:1.22*(1-(k-.25)/.75))}
  ctx.restore();
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const b=B[r][c];if(!b)continue;let ox=0;if(b.hit&&now>b.hit&&now-b.hit<300)ox=Math.sin((now-b.hit)/18)*S*.05*(1-(now-b.hit)/300);const W=S*1.24;ctx.drawImage(spr['s'+Math.min(2,b.hp)],c*S+S/2-W/2+ox,r*S+S/2-W/2,W,W)}
+ if(aim&&aim.r!=null){const al=.3+.15*Math.sin(now/120);ctx.save();ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,226,110,.95)';ctx.fillStyle=`rgba(255,236,150,${al})`;
+  for(const[r,c]of cardCells(aim)){rr(ctx,c*S+3,r*S+3,S-6,S-6,S*.2);ctx.fill();ctx.stroke()}ctx.restore()}
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(let i=fx.length-1;i>=0;i--){const f=fx[i],k=(now-f.t)/f.dur;if(k<0)continue;if(k>=1){fx.splice(i,1);continue}
   if(f.k==='beam'){const len=easeOut(Math.min(1,k*2.4))*BW*1.5,th=S*.95*(1-k)+3;ctx.save();ctx.translate(f.c*S+S/2,f.r*S+S/2);ctx.rotate(f.ang);
@@ -750,7 +833,8 @@ let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(resize,1
 
 /* ====== entrées ====== */
 function cellAt(e){const b=cv.getBoundingClientRect();return{r:Math.floor((e.clientY-b.top)/b.height*N),c:Math.floor((e.clientX-b.left)/b.width*N)}}
-cv.addEventListener('pointerdown',e=>{Snd.init();if(busy||ended||paused||!G)return;const{r,c}=cellAt(e);if(!inb(r,c)||!G[r][c])return;down={r,c,x:e.clientX,y:e.clientY};hint=null;idleT=performance.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{Snd.init();if(busy||ended||paused||!G)return;const{r,c}=cellAt(e);
+ if(aim){if(!inb(r,c)||V[r][c])return;if((aim.r===r&&aim.c===c)||(aim.t==='a'&&aim.r!=null))fireCard();else{aim.r=r;aim.c=c;Snd.tick();showAim();Cast.say(-1,'Touche encore pour lancer !',null,true)}return}if(!inb(r,c)||!G[r][c])return;down={r,c,x:e.clientX,y:e.clientY};hint=null;idleT=performance.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,th=cv.getBoundingClientRect().width/N*.32;
  if(Math.max(Math.abs(dx),Math.abs(dy))>th){const d=down;down=null;selected=null;if(Math.abs(dx)>Math.abs(dy))trySwap(d.r,d.c,d.r,d.c+Math.sign(dx));else trySwap(d.r,d.c,d.r+Math.sign(dy),d.c)}});
 cv.addEventListener('pointerup',()=>{if(!down)return;const d=down;down=null;
@@ -760,9 +844,10 @@ cv.addEventListener('pointercancel',()=>{down=null});
 
 /* ====== écrans ====== */
 let helpFrom='ovStart';
-function ov(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('show',o.id===id));paused=!!id;if(id){const b=$(id).querySelector('.btn');if(b)setTimeout(()=>b.focus({preventScroll:true}),50)}}
+function ov(id){if(id&&aim)cancelAim();document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('show',o.id===id));paused=!!id;if(id){const b=$(id).querySelector('.btn');if(b)setTimeout(()=>b.focus({preventScroll:true}),50)}}
 function buildLevels(){$('lvls').innerHTML=LEVELS.map((l,i)=>`<button class="lv w${i%3}" data-i="${i}" ${i>=progress.unlocked?'disabled':''} aria-label="Niveau ${i+1}">${i+1}<small>${'★'.repeat(progress.stars[i])||'&nbsp;'}</small></button>`).join('')}
 $('spList').innerHTML=Object.entries(SPEC).map(([k,s])=>`<div><img src="assets/${k}.png" alt=""><span><b>${s.n}</b><i>${s.how}</i>${s.what}</span></div>`).join('');
+$('cdList').innerHTML=CK.map(t=>`<div><span class="ci">${cardSVG(t)}</span><span><b>${CARDS[t].n}</b><i>${CARDS[t].g} · ${CARDS[t].req}</i>${CARDS[t].what}</span></div>`).join('');
 $('showcase').innerHTML=['c0','c4','r','g','f','c5'].map(k=>`<img src="assets/${k}.png" alt="">`).join('');
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)startLevel(+b.dataset.i)});
 $('sPlay').onclick=()=>startLevel(Math.min(progress.unlocked,LEVELS.length)-1);
@@ -784,7 +869,7 @@ $('pLevels').onclick=()=>{buildLevels();ov('ovLevels')};
 function syncToggles(){$('bMusic').setAttribute('aria-pressed',settings.music);$('bSound').setAttribute('aria-pressed',settings.sound)}
 $('bMusic').onclick=()=>{Snd.init();settings.music=!settings.music;Snd.setMusic(settings.music);store.set('cg.settings',settings);syncToggles()};
 $('bSound').onclick=()=>{Snd.init();settings.sound=!settings.sound;store.set('cg.settings',settings);syncToggles()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!paused)ov('ovPause');else if($('ovPause').classList.contains('show'))ov(null)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(aim)cancelAim();else if(!paused)ov('ovPause');else if($('ovPause').classList.contains('show'))ov(null)}});
 document.addEventListener('visibilitychange',()=>{if(Snd.ctx)document.hidden?Snd.ctx.suspend():Snd.ctx.resume()});
 
 /* ====== démarrage ====== */
@@ -792,13 +877,15 @@ function loadImg(src){return new Promise(res=>{const i=new Image();i.onload=()=>
 async function start(data){
  const saved=(data&&data.progress)||store.get('cg.progress',null);
  if(saved&&Array.isArray(saved.stars)){progress.unlocked=clamp(saved.unlocked|0,1,LEVELS.length);LEVELS.forEach((_,i)=>{progress.stars[i]=saved.stars[i]|0;progress.best[i]=(saved.best&&saved.best[i])|0})}
- syncToggles();resize();
+ const sd=(data&&data.deck)||store.get('cg.cards',null);
+ if(sd)CK.forEach(t=>deck[t]=clamp(sd[t]|0,0,MAXC));else{deck.b=1;saveDeck()}
+ renderTray();syncToggles();resize();
  const lv=Math.min(progress.unlocked,LEVELS.length)-1;setBg(lv%3);
  await Promise.all(KEYS.map(async k=>{IMG[k]=await loadImg('assets/'+k+'.png')}));
  buildSprites();loadLevel(lv,true);requestAnimationFrame(loop);
  if(document.fonts)document.fonts.ready.then(()=>{if(G)buildGoals(),updateHud()});
 }
-window.claude?.hot?.snapshot?.(()=>({progress}));
+window.claude?.hot?.snapshot?.(()=>({progress,deck}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
