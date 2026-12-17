@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Dadalys — Édition hiver</title>
-<meta name="claude:search" content="Dadalys (édition hiver) est un jeu de puzzle match-3 au thème hivernal : on échange des cubes de glace brillants pour en aligner trois ou plus de la même couleur. Les grands alignements créent six cubes spéciaux (ruban, cadeau, flocon, cristal, tempête, éclat), avec cascades, glace à briser et blocs de neige. Douze niveaux dans trois décors d'école en hiver, avec deux amies qui commentent la partie et des cartes bonus (boule de neige, rafale, avalanche) à gagner et à utiliser. Une petite coquine passe toutes les 15 secondes geler un cube qu’il faut libérer. Dans l'esprit des jeux de bonbons à aligner.">
+<meta name="claude:search" content="Dadalys (édition hiver) est un jeu de puzzle match-3 au thème hivernal : on échange des cubes de glace brillants pour en aligner trois ou plus de la même couleur. Les grands alignements créent six cubes spéciaux (ruban, cadeau, flocon, cristal, tempête, éclat), avec cascades, glace à briser et blocs de neige. Douze niveaux dans trois décors d'école en hiver, avec deux amies qui commentent la partie et des cartes bonus (boule de neige, rafale, avalanche) à gagner et à utiliser. Mme Andreanne, une petite coquine, passe toutes les 15 secondes geler un cube qu’il faut libérer. Dans l'esprit des jeux de bonbons à aligner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -235,7 +235,7 @@ p{margin:6px auto;max-width:34ch;font-size:17px;font-weight:500;color:#2d5687}
   <div class="g" id="g2"><img src="assets/g2_idle.webp" alt="Amie au manteau noir" draggable="false"><div class="hit"></div></div>
   <div id="bub" class="b0"></div>
 </div>
-<div id="vil" aria-live="polite"><div class="vcrop"><img id="vImg" src="assets/v_idle.webp" alt="La coquine" draggable="false"></div><div id="vbub"></div></div>
+<div id="vil" aria-live="polite"><div class="vcrop"><img id="vImg" src="assets/v_idle.webp" alt="Mme Andreanne" draggable="false"></div><div id="vbub"></div></div>
 
 <div class="ov show" id="ovStart"><div class="panel">
   <div class="showcase" id="showcase"></div>
@@ -251,8 +251,8 @@ p{margin:6px auto;max-width:34ch;font-size:17px;font-weight:500;color:#2d5687}
   <h2 style="margin-top:22px">Cartes bonus</h2>
   <div class="sp" id="cdList"></div>
   <p>Un coup très payant rapporte une carte, rangée en bas du jeu. Touche-la, vise une case, puis touche-la encore pour lancer. Utiliser une carte ne coûte aucun coup, mais une carte utilisée est perdue. Tu gardes tes cartes d'un niveau à l'autre, jusqu'à 5 de chaque sorte.</p>
-  <h2 style="margin-top:22px">La coquine</h2>
-  <p>Toutes les 15 secondes de jeu, une petite coquine vient geler un cube avec sa boule de neige. Un cube gelé ne peut plus être déplacé : aligne-le avec des cubes de sa couleur, ou fais-le exploser avec un cube spécial ou une carte, pour briser le gel.</p>
+  <h2 style="margin-top:22px">Mme Andreanne</h2>
+  <p>Toutes les 15 secondes de jeu, Mme Andreanne, notre petite coquine, vient geler un cube avec sa boule de neige. Un cube gelé ne peut plus être déplacé : aligne-le avec des cubes de sa couleur, ou fais-le exploser avec un cube spécial ou une carte, pour briser le gel.</p>
   <div class="btns"><button class="btn" id="hBack">Compris !</button></div>
 </div></div>
 
@@ -412,18 +412,19 @@ const Vil={acc:0,on:false,tok:0,bt:0,
   try{await step(1400);if(!target){await step(900);this.hide();return}
    while(busy||paused){await step(150)}if(ended){this.hide();return}
    if(G[target.r][target.c]!==target||target.fz)target=this.pick();if(!target){this.hide();return}
-   busy=true;this.pose('throw');Snd.wind();await step(120);await this.ball(target);if(t!==this.tok||g!==gen){this.hide();return}
+   busy=true;this.pose('windup');await step(420);this.pose('throw');Snd.wind();await this.ball(target);if(t!==this.tok||g!==gen){this.hide();return}
    if(G[target.r][target.c]===target){target.fz=1;target.fzT=performance.now();const x=(target.c+.5)*S,y=(target.r+.5)*S;shards(x,y,14,'#cfeeff');sparkle(target.r,target.c,10);Snd.ice();shake(4);buzz(25);
     if(selected&&selected.r===target.r&&selected.c===target.c)selected=null}
    hint=null;busy=false;idleT=performance.now();
-   this.pose('laugh');this.say(pick(VL.laugh));if(rnd()<.6)later(700,()=>Cast.say(-1,pick(['Oh non, la coquine !','Encore elle !','Hé, c’est pas juste !','On va le libérer !']),'wow',true));
+   this.pose('laugh');this.say(pick(VL.laugh));if(rnd()<.6)later(700,()=>Cast.say(-1,pick(['Oh non, Mme Andreanne !','Encore elle !','Mme Andreanne, voyons !','Hé, c’est pas juste !','On va le libérer !']),'wow',true));
    await step(1700);this.hide();
   }catch(e){if(busy&&t!==this.tok){}this.hide()}},
  ball(p){const vr=$('vImg').getBoundingClientRect(),b=cv.getBoundingClientRect();
-  const x0=vr.left+vr.width*.28,y0=vr.top+vr.height*.24,x1=b.left+(p.c+.5)/N*b.width,y1=b.top+(p.r+.5)/N*b.height,mx=(x0+x1)/2,my=Math.min(y0,y1)-60;
+  const x0=vr.left+vr.width*.12,y0=vr.top+vr.height*.28,x1=b.left+(p.c+.5)/N*b.width,y1=b.top+(p.r+.5)/N*b.height,mx=(x0+x1)/2,my=Math.min(y0,y1)-60;
   const el=document.createElement('div');el.className='sball';document.body.appendChild(el);
   const a=el.animate([{transform:`translate(${x0}px,${y0}px) scale(.5)`},{transform:`translate(${mx}px,${my}px) scale(1.15) rotate(180deg)`,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8) rotate(360deg)`}],{duration:560,easing:'cubic-bezier(.45,0,.6,1)'});
   return new Promise(res=>{a.onfinish=a.oncancel=()=>{el.remove();res()}})}};
+['tease','windup','throw','laugh','pout'].forEach(p=>{const im=new Image();im.src=`assets/v_${p}.webp`});
 $('vil').onclick=()=>{if(!Vil.on)return;Vil.pose('pout');Vil.say(pick(VL.pout));Snd.tick()};
 $('g2').onclick=()=>{Cast.say(1,pick(TAPS),null,true);Cast.anim(1,'hop',pick(['wave','joy','cheer','wow','point']))};
 
@@ -504,7 +505,7 @@ function gravity(){
 function addScore(pts,cx,cy,col,big){score+=pts;pops.push({txt:fmt(pts),x:(cx+.5)*S,y:(cy+.5)*S,t:performance.now(),col,sz:S*(big?.62:.46)})}
 function shards(x,y,n,col,spread=9){if(parts.length>750)return;for(let i=0;i<n;i++)parts.push({k:'shard',x,y,vx:(rnd()-.5)*S*spread,vy:(rnd()-.85)*S*8,g:S*22,life:0,max:.5+rnd()*.45,sz:S*(.06+rnd()*.07),rot:rnd()*TAU,vr:(rnd()-.5)*14,col})}
 function thaw(p,r,c,d){p.fz=0;p.fzT=0;score+=80;thawed++;later(d,()=>{const x=(c+.5)*S,y=(r+.5)*S;shards(x,y,12,'#dff3ff');sparkle(r,c,8);Snd.ice();p.pop=.8;addScore(80,c,r,'#9fdcff')});
- if(thawed===1||rnd()<.25)later(d+250,()=>Cast.say(-1,pick(['Gel brisé !','Libéré !','Ha ! Raté, la coquine !','On a cassé son gel !']),'hop'))}
+ if(thawed===1||rnd()<.25)later(d+250,()=>Cast.say(-1,pick(['Gel brisé !','Libéré !','Ha ! Raté, Mme Andreanne !','On a cassé son gel !']),'hop'))}
 function hitIce(r,c,d){if(ICE[r][c]<=0)return;ICE[r][c]--;if(!ICE[r][c])iceLeft--;score+=100;
  later(d,()=>{shards((c+.5)*S,(r+.5)*S,8,'#dff5ff');Snd.ice()})}
 function hitBlocker(r,c,d){const b=B[r][c];if(!b)return;b.hp--;b.hit=performance.now()+d;score+=150;
